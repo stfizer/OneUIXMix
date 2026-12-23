@@ -275,7 +275,15 @@ class Main : XposedModule() {
     }
 
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) = with(param) {
-        val preference = PreferenceProvider.loadPreference() ?: return@with
+        android.util.Log.i("OneUIXMix", "onSystemServerStarting pid=${android.os.Process.myPid()}")
+        // 不依赖偏好读取结果：system_server 里 openRemoteFile 可能失败，OneTouch 截图放行必须常驻
+        OneTouchFix.hookSystemServer(this@Main, classLoader)
+
+        val preference = PreferenceProvider.loadPreference()
+        if (preference == null) {
+            android.util.Log.i("OneUIXMix", "system_server preference is null")
+            return@with
+        }
 
         if (CscFeatures.enabled(preference)) {
             CscFeatures.install(this@Main, classLoader, preference)

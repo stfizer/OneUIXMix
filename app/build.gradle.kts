@@ -19,8 +19,8 @@ android {
         applicationId = providers.gradleProperty("oneuix.applicationId").get()
         minSdk = 33
         targetSdk = 37
-        versionCode = 10903
-        versionName = "1.9.3"
+        versionCode = 10909
+        versionName = "1.9.9"
 
         ndk {
             // ABI过滤，只加载 arm 架构 64 位动态链接库

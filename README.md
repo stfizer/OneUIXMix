@@ -20,7 +20,7 @@ export JAVA_HOME=<JDK 21 路径>
 ## 港版 S23U 适配说明
 
 - 不做 SmartManager 包名伪装（`SEC_FLOATING_FEATURE_SMARTMANAGER_CONFIG_PACKAGE_NAME`），否则控制中心省电模式磁贴消失
-- OneTouch 智能拖放/智能收藏在港版为普通 `/data/app` 安装，缺特权权限；`OneTouchFix` 兜底 `SemWindowManager.getVisibleWindowInfoList` 与 `Settings.Secure.put*` 的权限异常，并处理 Resources 未初始化的竞态
+- OneTouch 智能拖放/智能收藏在港版为普通 `/data/app` 安装，缺特权权限；`OneTouchFix` 处理：`SemWindowManager.getVisibleWindowInfoList` 与 `Settings.Secure.put*` 的权限异常；悬浮窗 2440→2038 降级；`getRunningTasks` 伪造宿主任务；system_server 侧放行 `READ_FRAME_BUFFER` 截图权限检查与 `com.samsung.android.onetouch.externalEvent` 的包可见性过滤；`externalDragAllowList` 动态加入当前宿主包名
 - 三星健康账号同步采用进程内地区伪装为香港（HK/HKG/HK/454）
 
 ---
