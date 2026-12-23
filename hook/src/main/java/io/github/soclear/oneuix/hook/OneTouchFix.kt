@@ -269,6 +269,63 @@ object OneTouchFix {
     fun hookSystemServer(module: XposedModule, classLoader: ClassLoader) {
         hookScreenshotPermission(module, classLoader)
         hookProviderVisibility(module, classLoader)
+        hookAppOpsAllow(module, classLoader)
+    }
+
+    /**
+     * system_server 侧：对 OneTouch 永久放行 SYSTEM_ALERT_WINDOW / GET_USAGE_STATS。
+     *
+     * 1.9.9 之前的方案依赖 `adb shell appops set ... allow`，但该授权会被系统重置为 default
+     * （三星"未使用的应用自动撤销权限"/权限管理），一旦被重置：
+     * IntentsRecommendUIService 等用 2440→2038 添加悬浮窗时 WMS 拒绝
+     * （BadTokenException: permission denied for window type 2038）→ 服务在 addView 抛异常且
+     * 未捕获，随后 updateViewLayout 再抛 "not attached to window manager" → 进程 FATAL →
+     * 桌面弹「智能收藏」屡次停止运行。
+     *
+     * AppOpsService 的所有检查路径（checkOperation / noteOperation / startOperation）最终都
+     * 汇入静态合成方法 checkOperationImpl(AppOpsService, op, uid, pkg, attributionTag,
+     * deviceId, raw)。这里对 uid 与包名都匹配 OneTouch 且 op 为 SAW(24)/USAGE_STATS(43) 的
+     * 请求直接返回 MODE_ALLOWED(0)，不再依赖 appops 持久化授权。
+     */
+    private fun hookAppOpsAllow(module: XposedModule, classLoader: ClassLoader) {
+        try {
+            val cls = classLoader.loadClass("com.android.server.appop.AppOpsService")
+            val method = cls.declaredMethods.firstOrNull { m ->
+                Modifier.isStatic(m.modifiers) &&
+                    m.returnType == Int::class.javaPrimitiveType &&
+                    m.parameterTypes.size == 7 &&
+                    m.parameterTypes[0].name == "com.android.server.appop.AppOpsService" &&
+                    m.parameterTypes[1] == Int::class.javaPrimitiveType &&
+                    m.parameterTypes[2] == Int::class.javaPrimitiveType &&
+                    m.parameterTypes[3] == String::class.java &&
+                    m.parameterTypes[4] == String::class.java &&
+                    m.parameterTypes[5] == Int::class.javaPrimitiveType &&
+                    m.parameterTypes[6] == Boolean::class.javaPrimitiveType
+            }
+            if (method == null) {
+                log("system_server: AppOps checkOperationImpl not found")
+                return
+            }
+            module.hook(method).intercept { chain ->
+                val op = chain.args[1] as Int
+                val uid = chain.args[2] as Int
+                val pkgName = chain.args[3] as? String
+                if ((op == 24 || op == 43) && pkgName == PACKAGE_ONE_TOUCH) {
+                    try {
+                        val ctx = contextOf(chain.args[0])
+                        val expectedUid = ctx?.packageManager?.getPackageUid(PACKAGE_ONE_TOUCH, 0) ?: -1
+                        if (expectedUid != -1 && uid == expectedUid) {
+                            return@intercept 0
+                        }
+                    } catch (_: Throwable) {
+                    }
+                }
+                chain.proceed()
+            }
+            log("system_server: appops allow hook installed (${method.name})")
+        } catch (t: Throwable) {
+            log("system_server: appops allow hook failed: $t")
+        }
     }
 
     private fun hookScreenshotPermission(module: XposedModule, classLoader: ClassLoader) {

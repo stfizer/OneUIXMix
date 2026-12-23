@@ -10,6 +10,7 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,8 +79,11 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val preference by viewModel.preference.collectAsStateWithLifecycle()
+    val pendingRebootKeys by viewModel.pendingRebootKeys.collectAsStateWithLifecycle()
     var selectedCategory by rememberSaveable { mutableStateOf<Category?>(null) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { viewModel.refreshPendingReboot() }
 
     fun navigateToExtra(destination: SettingDestination.Extra) {
         scope.launch {
@@ -162,7 +166,8 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
                     when (category) {
                         Category.Android -> DetailPaneAndroid(
                             uiState = preference.android,
-                            onEvent = viewModel::onAndroidEvent
+                            onEvent = viewModel::onAndroidEvent,
+                            pendingRebootKeys = pendingRebootKeys
                         )
 
                         Category.SystemUI -> DetailPaneSystemUI(
@@ -179,7 +184,8 @@ fun SettingScreen(viewModel: SettingViewModel, modifier: Modifier = Modifier) {
                             onEvent = viewModel::onSettingsEvent,
                             onNavigateToScreenshotDetectionApps = {
                                 navigateToExtra(SettingDestination.Extra.HideScreenshotDetectionApps)
-                            }
+                            },
+                            pendingRebootKeys = pendingRebootKeys
                         )
 
                         Category.Call -> DetailPaneCall(

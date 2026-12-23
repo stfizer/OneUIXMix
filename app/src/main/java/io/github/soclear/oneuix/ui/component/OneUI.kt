@@ -50,6 +50,8 @@ import io.github.soclear.oneuix.ui.theme.oneUIStyle
 
 // One UI 9 组件库（尺寸/颜色按系统设置页截图实测）：纯黑背景、#171719 大圆角卡片、三星蓝开关
 val OneUIBlue = Color(0xFF377AFF)
+/** 已修改但需软重启后才生效的开关轨道色（Claude 橙） */
+val OneUIRebootOrange = Color(0xFFD97757)
 val OneUISummaryBlue = Color(0xFF4D8DFF)
 val OneUICardColor = Color(0xFF171719)
 val OneUIDividerColor = Color(0xFF3A3A3C)
@@ -150,6 +152,7 @@ fun OneUISwitch(
     checked: Boolean,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    pendingReboot: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -159,7 +162,11 @@ fun OneUISwitch(
         label = "oneui_switch_thumb"
     )
     val trackColor by animateColorAsState(
-        targetValue = if (checked) OneUIBlue else Color(0xFF646567),
+        targetValue = when {
+            checked && pendingReboot -> OneUIRebootOrange
+            checked -> OneUIBlue
+            else -> Color(0xFF646567)
+        },
         label = "oneui_switch_track"
     )
     Box(
@@ -258,7 +265,8 @@ fun OneUIRow(
     checked: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     enabled: Boolean = true,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    summaryColor: Color = OneUISummaryBlue
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val clickModifier = when {
@@ -307,7 +315,7 @@ fun OneUIRow(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = summary,
-                        color = OneUISummaryBlue,
+                        color = summaryColor,
                         style = oneUIStyle(11, 16, 400)
                     )
                 }
@@ -340,11 +348,15 @@ fun OneUISwitchItem(
     icon: ImageVector? = null,
     clickable: Boolean = false,
     onClick: () -> Unit = {},
+    pendingReboot: Boolean = false,
+    requiresSoftReboot: Boolean = false,
     showDivider: Boolean = true
 ) {
     OneUIRow(
         title = title,
         summary = summary,
+        // 需要软重启的选项：未开启时小字提示为 Claude 橙（该功能需软重启才会生效），开启后恢复默认蓝
+        summaryColor = if (requiresSoftReboot && !checked) OneUIRebootOrange else OneUISummaryBlue,
         modifier = modifier,
         showDivider = showDivider,
         clickable = clickable,
@@ -366,6 +378,7 @@ fun OneUISwitchItem(
                 }
                 OneUISwitch(
                     checked = checked,
+                    pendingReboot = pendingReboot,
                     onCheckedChange = if (clickable) onCheckedChange else null
                 )
             }

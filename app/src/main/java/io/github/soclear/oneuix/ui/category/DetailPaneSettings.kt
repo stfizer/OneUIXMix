@@ -8,6 +8,7 @@ import androidx.compose.ui.res.vectorResource
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Package
 import io.github.soclear.oneuix.common.Preference
+import io.github.soclear.oneuix.common.RebootKeys
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUICard
 import io.github.soclear.oneuix.ui.component.OneUISectionTitle
@@ -20,7 +21,8 @@ fun DetailPaneSettings(
     uiStateOther: Preference.Other,
     onEvent: (SettingsEvent) -> Unit,
     onNavigateToScreenshotDetectionApps: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pendingRebootKeys: Set<String> = emptySet()
 ) {
     PackagePane(modifier) {
         RestartApp(Package.SETTINGS, Package.SM_CN)
@@ -75,6 +77,8 @@ fun DetailPaneSettings(
                 title = stringResource(id = R.string.nowBriefSupport_title),
                 summary = stringResource(id = R.string.nowBriefSupport_summary),
                 checked = uiState.nowBriefSupport,
+                pendingReboot = RebootKeys.SETTINGS_NOW_BRIEF_SUPPORT in pendingRebootKeys,
+            requiresSoftReboot = true,
                 onCheckedChange = { onEvent(SettingsEvent.NowBriefSupport(it)) }
             )
             OneUISwitchItem(
@@ -89,6 +93,8 @@ fun DetailPaneSettings(
                 title = stringResource(id = R.string.smartDragAndDrop_title),
                 summary = stringResource(id = R.string.smartDragAndDrop_summary),
                 checked = uiStateOther.smartDragAndDrop,
+                pendingReboot = RebootKeys.OTHER_SMART_DRAG_AND_DROP in pendingRebootKeys,
+            requiresSoftReboot = true,
                 onCheckedChange = { onEvent(SettingsEvent.SmartDragAndDrop(it)) }
             )
             OneUISwitchItem(

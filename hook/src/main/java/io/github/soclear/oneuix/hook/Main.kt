@@ -276,6 +276,7 @@ class Main : XposedModule() {
 
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) = with(param) {
         android.util.Log.i("OneUIXMix", "onSystemServerStarting pid=${android.os.Process.myPid()}")
+        recordSystemServerStart()
         // 不依赖偏好读取结果：system_server 里 openRemoteFile 可能失败，OneTouch 截图放行必须常驻
         OneTouchFix.hookSystemServer(this@Main, classLoader)
 
@@ -311,6 +312,31 @@ class Main : XposedModule() {
         }
         if (preference.android.disableSharedUserCheck) {
             LimitOff.disableSharedUserCheck()
+        }
+    }
+
+    /**
+     * 记录本次 system_server 启动时间到 Settings.Global，App 用它判断"待软重启"的开关是否已生效。
+     * 软重启（zygote restart）与硬重启都会重新进入这里刷新时间戳。
+     */
+    private fun recordSystemServerStart() {
+        try {
+            val at = Class.forName("android.app.ActivityThread")
+            val thread = at.getMethod("currentActivityThread").invoke(null)
+            val ctx = at.getMethod("getSystemContext").invoke(thread) as? android.content.Context
+            if (ctx == null) {
+                android.util.Log.i("OneUIXMix", "record system_server start: no system context")
+                return
+            }
+            val now = System.currentTimeMillis()
+            android.provider.Settings.Global.putLong(
+                ctx.contentResolver,
+                io.github.soclear.oneuix.common.RebootKeys.GLOBAL_SYSTEM_SERVER_START_MS,
+                now
+            )
+            android.util.Log.i("OneUIXMix", "recorded system_server start ts=$now")
+        } catch (t: Throwable) {
+            android.util.Log.i("OneUIXMix", "record system_server start failed: $t")
         }
     }
 }

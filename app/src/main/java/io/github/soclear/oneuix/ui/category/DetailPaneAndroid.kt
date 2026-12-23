@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import io.github.soclear.oneuix.R
 import io.github.soclear.oneuix.common.Preference
+import io.github.soclear.oneuix.common.RebootKeys
 import io.github.soclear.oneuix.ui.SettingViewModel
 import io.github.soclear.oneuix.ui.component.OneUICard
 import io.github.soclear.oneuix.ui.component.OneUISwitchItem
@@ -20,7 +21,8 @@ import io.github.soclear.oneuix.ui.component.OneUISwitchItem
 fun DetailPaneAndroid(
     uiState: Preference.Android,
     onEvent: (AndroidEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pendingRebootKeys: Set<String> = emptySet()
 ) {
     Column(
         modifier = modifier
@@ -33,6 +35,8 @@ fun DetailPaneAndroid(
             title = stringResource(id = R.string.supportAppJumpBlock_title),
             summary = stringResource(id = R.string.supportAppJumpBlock_summary),
             checked = uiState.supportAppJumpBlock,
+            pendingReboot = RebootKeys.ANDROID_SUPPORT_APP_JUMP_BLOCK in pendingRebootKeys,
+            requiresSoftReboot = true,
             onCheckedChange = { onEvent(AndroidEvent.SupportAppJumpBlock(it)) }
         )
         OneUISwitchItem(
@@ -40,6 +44,8 @@ fun DetailPaneAndroid(
             title = stringResource(id = R.string.disableFlagSecure_title),
             summary = stringResource(id = R.string.disableFlagSecure_summary),
             checked = uiState.disableFlagSecure,
+            pendingReboot = RebootKeys.ANDROID_DISABLE_FLAG_SECURE in pendingRebootKeys,
+            requiresSoftReboot = true,
             onCheckedChange = { onEvent(AndroidEvent.DisableFlagSecure(it)) }
         )
         OneUISwitchItem(
@@ -47,6 +53,8 @@ fun DetailPaneAndroid(
             title = stringResource(id = R.string.removeAasaInstallRestriction_title),
             summary = stringResource(id = R.string.removeAasaInstallRestriction_summary),
             checked = uiState.removeAasaInstallRestriction,
+            pendingReboot = RebootKeys.ANDROID_REMOVE_AASA in pendingRebootKeys,
+            requiresSoftReboot = true,
             onCheckedChange = { onEvent(AndroidEvent.RemoveAasaInstallRestriction(it)) }
         )
         // LimitOff 限制解除
@@ -55,6 +63,8 @@ fun DetailPaneAndroid(
             title = stringResource(id = R.string.allowDowngrade_title),
             summary = stringResource(id = R.string.allowDowngrade_summary),
             checked = uiState.allowDowngrade,
+            pendingReboot = RebootKeys.ANDROID_ALLOW_DOWNGRADE in pendingRebootKeys,
+            requiresSoftReboot = true,
             onCheckedChange = { onEvent(AndroidEvent.AllowDowngrade(it)) }
         )
         OneUISwitchItem(
@@ -62,6 +72,8 @@ fun DetailPaneAndroid(
             title = stringResource(id = R.string.removeSignVerify_title),
             summary = stringResource(id = R.string.removeSignVerify_summary),
             checked = uiState.removeSignVerify,
+            pendingReboot = RebootKeys.ANDROID_REMOVE_SIGN_VERIFY in pendingRebootKeys,
+            requiresSoftReboot = true,
             onCheckedChange = { onEvent(AndroidEvent.RemoveSignVerify(it)) }
         )
         OneUISwitchItem(
@@ -69,6 +81,8 @@ fun DetailPaneAndroid(
             title = stringResource(id = R.string.disableSharedUserCheck_title),
             summary = stringResource(id = R.string.disableSharedUserCheck_summary),
             checked = uiState.disableSharedUserCheck,
+            pendingReboot = RebootKeys.ANDROID_DISABLE_SHARED_USER_CHECK in pendingRebootKeys,
+            requiresSoftReboot = true,
             onCheckedChange = { onEvent(AndroidEvent.DisableSharedUserCheck(it)) },
             showDivider = false
         )

@@ -20,7 +20,8 @@ export JAVA_HOME=<JDK 21 路径>
 ## 港版 S23U 适配说明
 
 - 不做 SmartManager 包名伪装（`SEC_FLOATING_FEATURE_SMARTMANAGER_CONFIG_PACKAGE_NAME`），否则控制中心省电模式磁贴消失
-- OneTouch 智能拖放/智能收藏在港版为普通 `/data/app` 安装，缺特权权限；`OneTouchFix` 处理：`SemWindowManager.getVisibleWindowInfoList` 与 `Settings.Secure.put*` 的权限异常；悬浮窗 2440→2038 降级；`getRunningTasks` 伪造宿主任务；system_server 侧放行 `READ_FRAME_BUFFER` 截图权限检查与 `com.samsung.android.onetouch.externalEvent` 的包可见性过滤；`externalDragAllowList` 动态加入当前宿主包名
+- OneTouch 智能拖放/智能收藏在港版为普通 `/data/app` 安装，缺特权权限；`OneTouchFix` 处理：`SemWindowManager.getVisibleWindowInfoList` 与 `Settings.Secure.put*` 的权限异常；悬浮窗 2440→2038 降级；`getRunningTasks` 伪造宿主任务；system_server 侧放行 `READ_FRAME_BUFFER` 截图权限检查与 `com.samsung.android.onetouch.externalEvent` 的包可见性过滤；hook `AppOpsService` 底层检查直接放行 OneTouch 的 `SYSTEM_ALERT_WINDOW` / `GET_USAGE_STATS`（不依赖会被系统自动撤销的 appops 授权）；`externalDragAllowList` 动态加入当前宿主包名
+- 需要软重启才生效的开关（Android 系统页 6 项、设置页「即时简报」「智能拖放」）：未开启时小字为 Claude 橙；打开后开关变 Claude 橙表示等待软重启；system_server 启动时写入 `Settings.Global` 的 `oneuix_system_server_start_ms`，软重启后 App 自动清除待重启状态恢复默认蓝色
 - 三星健康账号同步采用进程内地区伪装为香港（HK/HKG/HK/454）
 
 ---
